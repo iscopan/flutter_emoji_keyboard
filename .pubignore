@@ -1,0 +1,4 @@
+tool/data/
+example/
+.dart_tool/
+build/

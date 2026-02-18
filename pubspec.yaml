@@ -1,0 +1,39 @@
+name: flutter_emoji_keyboard
+description: >-
+  A fully customizable emoji keyboard widget for Flutter with multilingual
+  search, categories, recent emojis, skin tone support, and easy Unicode
+  version updates. Compatible with all Flutter platforms.
+version: 1.0.0
+homepage: https://github.com/fpuente.com/flutter_emoji_keyboard
+repository: https://github.com/fpuente.com/flutter_emoji_keyboard
+issue_tracker: https://github.com/fpuente.com/flutter_emoji_keyboard/issues
+documentation: https://pub.dev/documentation/flutter_emoji_keyboard/latest/
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  http: ^1.2.0
+
+flutter:
+  assets:
+    - assets/es.json
+    - assets/fr.json
+    - assets/de.json
+    - assets/pt.json
+    - assets/it.json
+    - assets/nl.json
+    - assets/ru.json
+    - assets/zh.json
+    - assets/ja.json
+    - assets/ko.json
+    - assets/ar.json
