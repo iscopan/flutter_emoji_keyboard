@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'emoji_keyboard_theme.dart';
 
-/// Search field shown at the top of the keyboard.
+/// Search field shown at the top of the keyboard, styled to match the
+/// Material You pill search bar used in Gboard.
 class EmojiSearchBar extends StatefulWidget {
   const EmojiSearchBar({
     super.key,
@@ -32,44 +33,82 @@ class _EmojiSearchBarState extends State<EmojiSearchBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final bgColor =
-        widget.theme.searchBarColor ?? cs.surfaceContainerHighest;
+    final isDark = theme.brightness == Brightness.dark;
+
+    // Gboard-native search bar background colours.
+    final bgColor = widget.theme.searchBarColor ??
+        (isDark ? const Color(0xFF2D2D2D) : const Color(0xFFE3E3E3));
+
+    final hintColor = isDark
+        ? const Color(0xFF9AA0A6)
+        : const Color(0xFF5F6368);
+
+    final iconColor = isDark
+        ? const Color(0xFF9AA0A6)
+        : const Color(0xFF5F6368);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      // Gboard uses ~10dp vertical and ~12dp horizontal padding.
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       child: TextField(
         controller: _controller,
         onChanged: widget.onChanged,
-        style: theme.textTheme.bodyMedium,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: cs.onSurface,
+          fontSize: 15,
+        ),
         decoration: InputDecoration(
           filled: true,
           fillColor: bgColor,
           hintText: widget.hintText,
           hintStyle: widget.theme.searchHintStyle ??
               theme.textTheme.bodyMedium?.copyWith(
-                color: cs.onSurface.withAlpha(128),
+                color: hintColor,
+                fontSize: 15,
               ),
-          prefixIcon: Icon(Icons.search, color: cs.onSurface.withAlpha(153)),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            size: 20,
+            color: iconColor,
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 40,
+            minHeight: 36,
+          ),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _controller,
             builder: (_, val, __) => val.text.isEmpty
                 ? const SizedBox.shrink()
                 : IconButton(
-                    icon: const Icon(Icons.clear),
-                    iconSize: 18,
+                    icon: Icon(Icons.cancel, size: 18, color: iconColor),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    constraints: const BoxConstraints(),
                     onPressed: () {
                       _controller.clear();
                       widget.onChanged('');
                     },
                   ),
           ),
+          // Full pill shape matching Material You / Gboard.
           border: OutlineInputBorder(
             borderRadius: widget.theme.searchBarBorderRadius ??
-                BorderRadius.circular(24),
+                BorderRadius.circular(100),
             borderSide: BorderSide.none,
           ),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: widget.theme.searchBarBorderRadius ??
+                BorderRadius.circular(100),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: widget.theme.searchBarBorderRadius ??
+                BorderRadius.circular(100),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 8,
+          ),
           isDense: true,
         ),
       ),

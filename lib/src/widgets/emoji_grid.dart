@@ -5,10 +5,10 @@ import '../models/emoji_category.dart';
 import 'emoji_cell.dart';
 import 'emoji_keyboard_theme.dart';
 
-/// Scrollable grid of emojis with sticky category headers.
+/// Scrollable grid of emojis with sticky-style category headers.
 ///
-/// Accepts the full flat list already resolved by the controller
-/// (either all-category or search results).
+/// Matches the Gboard native layout: a compact uppercase label above each
+/// category section, followed by an 8-column grid of tappable emoji cells.
 class EmojiGrid extends StatelessWidget {
   const EmojiGrid({
     super.key,
@@ -35,11 +35,23 @@ class EmojiGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (sections.isEmpty || sections.values.every((l) => l.isEmpty)) {
-      return const Center(child: Text('No results'));
+      return Center(
+        child: Text(
+          'No results',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withAlpha(120),
+              ),
+        ),
+      );
     }
 
     return CustomScrollView(
       controller: scrollController,
+      // Slight horizontal padding matching Gboard's grid inset.
+      physics: const BouncingScrollPhysics(),
       slivers: [
         for (final entry in sections.entries)
           if (entry.value.isNotEmpty) ...[
@@ -52,13 +64,15 @@ class EmojiGrid extends StatelessWidget {
               theme: theme,
             ),
           ],
-        // Bottom padding so last row isn't hidden behind the tab bar
-        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+        // Breathing room at the bottom so the last row is not clipped.
+        const SliverToBoxAdapter(child: SizedBox(height: 6)),
       ],
     );
   }
 }
 
+/// Compact uppercase label above each emoji section, styled like Gboard's
+/// thin grey category titles.
 class _CategoryHeader extends StatelessWidget {
   const _CategoryHeader({required this.category, required this.theme});
   final EmojiCategory category;
@@ -66,15 +80,22 @@ class _CategoryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final defaultColor =
+        isDark ? const Color(0xFF9AA0A6) : const Color(0xFF5F6368);
+
     final style = theme.categoryLabelStyle ??
-        Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withAlpha(160),
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-            );
+        TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
+          color: defaultColor,
+        );
+
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        // Gboard uses ~8dp top, 12dp horizontal, 2dp bottom.
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
         child: Text(category.label.toUpperCase(), style: style),
       ),
     );
