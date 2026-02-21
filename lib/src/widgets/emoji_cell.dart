@@ -4,7 +4,8 @@ import '../models/emoji.dart';
 import '../widgets/emoji_keyboard_theme.dart';
 import 'skin_tone_overlay.dart';
 
-/// A single tappable emoji cell with optional long-press skin-tone picker.
+/// A single tappable emoji cell with Material ripple and an optional
+/// long-press skin-tone picker.
 class EmojiCell extends StatelessWidget {
   const EmojiCell({
     super.key,
@@ -30,34 +31,43 @@ class EmojiCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => onTap(resolvedChar),
-      onLongPressStart: emoji.hasSkinTone ? _handleLongPress(context) : null,
-      child: SizedBox(
-        width: theme.emojiCellSize,
-        height: theme.emojiCellSize,
-        child: Center(
-          child: Text(
-            resolvedChar,
-            style: TextStyle(fontSize: theme.emojiSize),
-            textAlign: TextAlign.center,
+    final cell = SizedBox(
+      width: theme.emojiCellSize,
+      height: theme.emojiCellSize,
+      child: Center(
+        child: Text(
+          resolvedChar,
+          style: TextStyle(
+            fontSize: theme.emojiSize,
+            // Let the system render the emoji glyph; no explicit color.
           ),
+          textAlign: TextAlign.center,
         ),
+      ),
+    );
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => onTap(resolvedChar),
+        onLongPress: emoji.hasSkinTone ? () => _handleLongPress(context) : null,
+        borderRadius: BorderRadius.circular(8),
+        splashColor: Theme.of(context).colorScheme.primary.withAlpha(40),
+        highlightColor: Theme.of(context).colorScheme.primary.withAlpha(20),
+        child: cell,
       ),
     );
   }
 
-  GestureLongPressStartCallback _handleLongPress(BuildContext context) {
-    return (details) async {
-      final box = context.findRenderObject() as RenderBox?;
-      if (box == null) return;
-      final chosen = await showSkinToneOverlay(
-        context: context,
-        renderBox: box,
-        emoji: emoji,
-        emojiSize: theme.emojiSize,
-      );
-      if (chosen != null) onLongPress?.call(chosen);
-    };
+  Future<void> _handleLongPress(BuildContext context) async {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final chosen = await showSkinToneOverlay(
+      context: context,
+      renderBox: box,
+      emoji: emoji,
+      emojiSize: theme.emojiSize,
+    );
+    if (chosen != null) onLongPress?.call(chosen);
   }
 }

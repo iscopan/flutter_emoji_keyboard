@@ -51,6 +51,20 @@ class _HomePageState extends State<_HomePage> {
     );
   }
 
+  void _onBackspace() {
+    final sel = _textCtrl.selection;
+    final text = _textCtrl.text;
+    if (text.isEmpty) return;
+    final offset = sel.isValid ? sel.baseOffset : text.length;
+    if (offset == 0) return;
+    // Delete one Unicode character (handles multi-code-unit emojis naively).
+    final newText = text.substring(0, offset - 1) + text.substring(offset);
+    _textCtrl.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: offset - 1),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,6 +107,7 @@ class _HomePageState extends State<_HomePage> {
             EmojiKeyboard(
               locale: _locale == 'en' ? null : _locale,
               onEmojiSelected: _onEmojiSelected,
+              onBackspace: _onBackspace,
               theme: const EmojiKeyboardTheme(
                 columnCount: 8,
                 emojiSize: 26,
